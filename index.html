@@ -45,7 +45,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 18px 30px}
 <div class="contact"><b>ติดต่อ SOLIS ENERGY</b><br>โทร. <a href="tel:0885555848">088 5555 848</a> · LINE <a href="https://line.me/ti/p/kTafLxbLFv" target="_blank">@solisenergy</a><br>Facebook: <a href="https://www.facebook.com/share/1MXAiqYiet/?mibextid=wwXIfr" target="_blank">Solis Energy</a><br>Email: <a href="mailto:sales@solisenergy.co.th">sales@solisenergy.co.th</a></div>
 </form></main><footer>บริษัท โซลิส เอ็นเนอร์จี จำกัด · จังหวัดสุพรรณบุรี</footer>
 <script>
-const ENDPOINT = "ใส่_URL_เว็บแอป_GOOGLE_APPS_SCRIPT_ตรงนี้";
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbyf94K2u0dK_G3PxPbvlUuP73Q0-qzIiRQCX5s1gtKmIv8_ChOySrT2KjYTQyuk71BD6A/exec";
 const form=document.getElementById('leadForm'), btn=document.getElementById('submitBtn'), statusBox=document.getElementById('status');
 async function fileData(file){return new Promise((resolve,reject)=>{if(!file)return resolve(null);const r=new FileReader();r.onload=()=>resolve({name:file.name,mimeType:file.type||'application/octet-stream',data:String(r.result).split(',')[1]});r.onerror=reject;r.readAsDataURL(file);});}
 form.addEventListener('submit',async e=>{e.preventDefault();if(ENDPOINT.startsWith('ใส่_URL')){statusBox.textContent='ฟอร์มพร้อมแล้ว แต่ยังต้องเชื่อม Google Apps Script ก่อนจึงจะบันทึกข้อมูลได้。';return;}
