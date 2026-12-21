@@ -1,57 +1,228 @@
 <!doctype html>
 <html lang="th">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SOLIS ENERGY | แบบฟอร์มสำรวจติดตั้งโซลาร์เซลล์</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#45264f">
+<title>SOLIS ENERGY | แบบฟอร์มขอประเมินติดตั้ง</title>
 <style>
-:root{--purple:#45264f;--red:#a83252;--lilac:#e8dceb;--paper:#fbf9fc;--ink:#302638;--muted:#756b7b}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Noto Sans Thai",sans-serif}
-header{background:linear-gradient(120deg,#45264f,#70466f);color:white;padding:28px 20px 42px}
-.wrap{max-width:900px;margin:auto;padding:0 18px}.brand{font-weight:900;letter-spacing:2px;font-size:25px}.brand span{color:#f3cbd7}
-header p{margin:8px 0 0;color:#f4eaf4}.hero{padding:24px 0 4px}.hero h1{font-size:clamp(25px,5vw,38px);line-height:1.25;margin:0 0 8px}.hero p{max-width:680px}
-main{margin:-18px auto 40px}.panel{background:white;border:1px solid #eee5f0;border-radius:22px;padding:clamp(18px,4vw,34px);box-shadow:0 12px 35px #39213b12}
-.note{background:#f5eff7;border-radius:14px;padding:13px 16px;color:var(--purple);margin-bottom:22px}
-h2{font-size:20px;color:var(--purple);margin:26px 0 12px}label{display:block;font-weight:650;margin:13px 0 6px}
-input,select,textarea{width:100%;border:1px solid #d9cfdd;border-radius:12px;padding:12px 13px;font:inherit;background:#fff;color:var(--ink)}
-input:focus,select:focus{outline:3px solid #e8dceb;border-color:#8a6b91}
-small{color:var(--muted)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.upload{border:1px dashed #b9a8bf;border-radius:14px;padding:12px;background:#fdfbfe}
-.upload input{border:0;padding:7px 0}.check{display:flex;gap:10px;align-items:flex-start;margin:16px 0}.check input{width:auto;margin-top:7px}
-button{border:0;border-radius:14px;background:var(--red);color:white;font:inherit;font-weight:750;padding:14px 24px;cursor:pointer;width:100%;margin-top:18px}
-button:disabled{opacity:.6;cursor:wait}.status{margin-top:14px;font-weight:650}.contact{margin-top:22px;padding:18px;border-radius:16px;background:#f5eff7}.contact a{color:var(--purple);font-weight:650}
-footer{text-align:center;color:var(--muted);font-size:13px;padding:0 18px 30px}
-@media(max-width:620px){.grid{grid-template-columns:1fr}.panel{border-radius:18px}}
-</style></head>
+:root{--purple:#45264f;--purple2:#684a70;--lav:#e8dceb;--bg:#faf7fb;--ink:#302638;--muted:#746b78;--line:#e5dce8;--red:#b64d5d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Sans Thai",sans-serif;line-height:1.55}
+header{background:var(--purple);color:#fff;text-align:center;padding:26px 16px 23px}
+.brand{font-size:25px;font-weight:800;letter-spacing:2px}.tagline{font-size:13px;color:#eee4f0;margin-top:4px}
+main{width:min(820px,calc(100% - 28px));margin:26px auto 42px}
+h1{font-size:24px;color:var(--purple);margin:0 0 5px}.lead{color:var(--muted);margin:0 0 20px;font-size:14px}
+form{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 10px 32px #45264f0c}
+.section{font-size:18px;font-weight:800;color:var(--purple);margin:20px 0 13px;padding-bottom:8px;border-bottom:1px solid var(--line)}.section:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field{min-width:0;margin-bottom:5px}.wide{grid-column:1/-1}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}.required{color:var(--red)}
+input,select{width:100%;font:inherit;color:var(--ink);background:#fff;border:1px solid #d9cfde;border-radius:11px;padding:12px;outline:none}
+input:focus,select:focus{border-color:var(--purple2);box-shadow:0 0 0 3px #e8dceb}
+input[type=file]{padding:9px;background:#fcfafc;font-size:13px}input[type=file]::file-selector-button{border:0;background:var(--lav);color:var(--purple);border-radius:8px;padding:8px 10px;margin-right:9px}
+.help{font-size:12px;color:var(--muted);margin:5px 0 0}.choice{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:11px;padding:11px;margin:8px 0}.choice input{width:auto;margin:0}.choice label{margin:0;font-weight:500}
+button{width:100%;margin-top:20px;border:0;border-radius:12px;background:var(--purple);color:white;font-size:16px;font-weight:800;padding:15px;cursor:pointer}button:disabled{opacity:.6;cursor:wait}
+#status{display:none;margin-top:15px;padding:13px 15px;border-radius:11px;font-size:14px}#status.ok{display:block;background:#edf6ef;color:#245b35}#status.err{display:block;background:#fff0f0;color:#963333}
+footer{text-align:center;padding:0 16px 26px;color:var(--muted);font-size:13px}footer strong{color:var(--purple)}a{color:inherit}
+@media(max-width:620px){main{margin-top:20px}.grid{grid-template-columns:1fr}form{padding:17px}h1{font-size:21px}}
+</style>
+</head>
 <body>
-<header><div class="wrap"><div class="brand">SOLIS <span>ENERGY</span></div><div class="hero"><h1>เริ่มต้นติดตั้งโซลาร์เซลล์<br>ส่งข้อมูลให้เราประเมินได้เลย</h1><p>กรอกข้อมูลและแนบรูปภาพสถานที่ติดตั้ง ทีมงานจะตรวจสอบข้อมูลและติดต่อกลับ</p></div></div></header>
-<main class="wrap"><form class="panel" id="leadForm">
-<div class="note">กรุณากรอกข้อมูลให้ครบถ้วน รูปภาพจะถูกใช้เพื่อประเมินความเหมาะสมเบื้องต้นเท่านั้น</div>
-<h2>ข้อมูลผู้ติดต่อ</h2>
-<label>ชื่อ–นามสกุล *</label><input name="fullName" required autocomplete="name" placeholder="ชื่อและนามสกุล">
-<label>เบอร์โทรศัพท์ *</label><input name="phone" required inputmode="tel" placeholder="08X-XXX-XXXX">
-<label>พิกัดบ้านที่ติดตั้ง (ลิงก์ Google Maps) *</label><input name="mapUrl" type="url" required placeholder="วางลิงก์ Google Maps">
-<h2>ข้อมูลขนาดระบบ</h2>
-<label>ขนาดที่ต้องการติดตั้ง</label><select name="systemSize"><option value="">เลือกขนาด (ถ้าทราบ)</option><option>3 kW</option><option>5 kW</option><option>10 kW</option><option>15 kW</option><option>20 kW</option><option>มากกว่า 20 kW</option><option>ให้บริษัทประเมินขนาดที่เหมาะสม</option></select>
-<h2>รูปภาพประกอบการประเมิน</h2>
-<div class="grid">
-<div class="upload"><label>1. รูปหน้าบ้าน *</label><input type="file" name="frontPhoto" accept="image/*" required></div>
-<div class="upload"><label>2. รูปหลังคาบ้าน *</label><input type="file" name="roofPhoto" accept="image/*" required></div>
-<div class="upload"><label>3. รูปหลังคาที่วงตำแหน่งติดตั้งแผง</label><input type="file" name="markedRoofPhoto" accept="image/*"></div>
-<div class="upload"><label>4. รูปตู้ไฟในบ้าน *</label><input type="file" name="electricPanelPhoto" accept="image/*" required><label>ตู้ไฟอยู่ชั้นไหน *</label><input name="panelFloor" required placeholder="เช่น ชั้น 1"></div>
-<div class="upload"><label>5. รูปบิลค่าไฟ *</label><input type="file" name="billPhoto" accept="image/*" required></div>
-<div class="upload"><label>6. ภาพแคปหน้าจอที่ลงทะเบียนแล้ว</label><input type="file" name="registrationPhoto" accept="image/*"></div>
-</div>
-<div class="check"><input type="checkbox" required><span>ข้าพเจ้ายินยอมให้ SOLIS ENERGY ใช้ข้อมูลที่ส่งเพื่อประเมินและติดต่อกลับเกี่ยวกับบริการ</span></div>
-<button id="submitBtn" type="submit">ส่งข้อมูลให้ SOLIS ENERGY</button><div class="status" id="status" role="status"></div>
-<div class="contact"><b>ติดต่อ SOLIS ENERGY</b><br>โทร. <a href="tel:0885555848">088 5555 848</a> · LINE <a href="https://line.me/ti/p/kTafLxbLFv" target="_blank">@solisenergy</a><br>Facebook: <a href="https://www.facebook.com/share/1MXAiqYiet/?mibextid=wwXIfr" target="_blank">Solis Energy</a><br>Email: <a href="mailto:sales@solisenergy.co.th">sales@solisenergy.co.th</a></div>
-</form></main><footer>บริษัท โซลิส เอ็นเนอร์จี จำกัด · จังหวัดสุพรรณบุรี</footer>
+<header>
+  <div class="brand">SOLIS ENERGY</div>
+  <div class="tagline">Solar Energy Solutions</div>
+</header>
+<main>
+  <h1>แบบฟอร์มขอประเมินติดตั้งโซลาร์เซลล์</h1>
+  <p class="lead">กรอกข้อมูลและแนบรูปภาพเพื่อให้ทีมงานประเมินพื้นที่ติดตั้งและติดต่อกลับ</p>
+
+  <form id="solisForm">
+    <div class="section">ข้อมูลผู้ติดต่อ</div>
+    <div class="grid">
+      <div class="field">
+        <label for="fullName">ชื่อ-นามสกุล <span class="required">*</span></label>
+        <input id="fullName" name="fullName" required autocomplete="name" placeholder="กรอกชื่อ-นามสกุล">
+      </div>
+      <div class="field">
+        <label for="phone">เบอร์โทรศัพท์ <span class="required">*</span></label>
+        <input id="phone" name="phone" type="tel" inputmode="tel" required placeholder="เช่น 08XXXXXXXX">
+      </div>
+      <div class="field wide">
+        <label for="mapLink">ลิงก์ Google Maps ของสถานที่ติดตั้ง <span class="required">*</span></label>
+        <input id="mapLink" name="mapLink" type="url" required placeholder="วางลิงก์ Google Maps">
+        <p class="help">เปิด Google Maps เลือกตำแหน่งบ้าน แล้วคัดลอกลิงก์มาใส่</p>
+      </div>
+    </div>
+
+    <div class="section">ขนาดระบบที่ต้องการ</div>
+    <div class="choice"><input type="radio" id="assess" name="systemChoice" value="ให้บริษัทประเมินขนาดที่เหมาะสม" checked><label for="assess">ให้บริษัทประเมินขนาดที่เหมาะสม</label></div>
+    <div class="choice"><input type="radio" id="specify" name="systemChoice" value="ระบุขนาดเอง"><label for="specify">ระบุขนาดระบบที่ต้องการเอง</label></div>
+    <div class="field" id="sizeField" hidden>
+      <label for="systemSize">ขนาดระบบ (kW) <span class="required">*</span></label>
+      <input id="systemSize" placeholder="เช่น 5 kW">
+    </div>
+
+    <div class="section">รูปภาพประกอบการประเมิน</div>
+    <p class="help" style="margin:0 0 12px">แนบรูปภาพที่ชัดเจน รองรับ JPG, PNG และ WEBP ขนาดไม่เกิน 5 MB ต่อไฟล์</p>
+    <div class="grid">
+      <div class="field">
+        <label for="frontPhoto">1. รูปหน้าบ้าน <span class="required">*</span></label>
+        <input id="frontPhoto" type="file" accept="image/jpeg,image/png,image/webp" required>
+      </div>
+      <div class="field">
+        <label for="roofPhoto">2. รูปหลังคา <span class="required">*</span></label>
+        <input id="roofPhoto" type="file" accept="image/jpeg,image/png,image/webp" required>
+      </div>
+      <div class="field wide">
+        <label for="markedRoofPhoto">3. รูปหลังคาที่ทำเครื่องหมายตำแหน่งติดตั้งแผง <span class="required">*</span></label>
+        <input id="markedRoofPhoto" type="file" accept="image/jpeg,image/png,image/webp" required>
+      </div>
+      <div class="field">
+        <label for="electricalPhoto">4. รูปตู้ไฟ/ตู้เมน <span class="required">*</span></label>
+        <input id="electricalPhoto" type="file" accept="image/jpeg,image/png,image/webp" required>
+      </div>
+      <div class="field">
+        <label for="billPhoto">5. รูปบิลค่าไฟ <span class="required">*</span></label>
+        <input id="billPhoto" type="file" accept="image/jpeg,image/png,image/webp" required>
+      </div>
+      <div class="field wide">
+        <label for="electricalFloor">ชั้นที่ติดตั้งตู้ไฟ <span class="required">*</span></label>
+        <input id="electricalFloor" required placeholder="เช่น ชั้น 1">
+      </div>
+      <div class="field wide">
+        <label for="registrationProof">6. ภาพหน้าจอยืนยันการลงทะเบียน <span class="required">*</span></label>
+        <input id="registrationProof" type="file" accept="image/jpeg,image/png,image/webp" required>
+      </div>
+    </div>
+
+    <button id="sendButton" type="submit">ส่งข้อมูลเพื่อขอประเมิน</button>
+    <div id="status" role="status" aria-live="polite"></div>
+  </form>
+</main>
+<footer>
+  <strong>บริษัท โซลิส เอ็นเนอร์จี จำกัด</strong><br>
+  333 หมู่ 3 ตำบลวังยาง อำเภอศรีประจันต์ จังหวัดสุพรรณบุรี<br>
+  โทร. 088 5555 848 · อีเมล sales@solisenergy.co.th<br>
+  <a href="https://line.me/ti/p/kTafLxbLFv" target="_blank" rel="noopener">LINE @solisenergy</a> ·
+  <a href="https://www.facebook.com/share/1MXAiqYiet/?mibextid=wwXIfr" target="_blank" rel="noopener">Facebook SOLIS ENERGY</a>
+</footer>
 <script>
-const ENDPOINT = "https://script.google.com/macros/s/AKfycbyf94K2u0dK_G3PxPbvlUuP73Q0-qzIiRQCX5s1gtKmIv8_ChOySrT2KjYTQyuk71BD6A/exec";
-const form=document.getElementById('leadForm'), btn=document.getElementById('submitBtn'), statusBox=document.getElementById('status');
-async function fileData(file){return new Promise((resolve,reject)=>{if(!file)return resolve(null);const r=new FileReader();r.onload=()=>resolve({name:file.name,mimeType:file.type||'application/octet-stream',data:String(r.result).split(',')[1]});r.onerror=reject;r.readAsDataURL(file);});}
-form.addEventListener('submit',async e=>{e.preventDefault();if(ENDPOINT.startsWith('ใส่_URL')){statusBox.textContent='ฟอร์มพร้อมแล้ว แต่ยังต้องเชื่อม Google Apps Script ก่อนจึงจะบันทึกข้อมูลได้。';return;}
-btn.disabled=true;btn.textContent='กำลังส่งข้อมูล…';statusBox.textContent='';
-try{const fd=new FormData(form), payload={};for(const [k,v] of fd.entries()){if(v instanceof File){if(v.size)payload[k]=await fileData(v);}else payload[k]=v;}
-const res=await fetch(ENDPOINT,{method:'POST',body:JSON.stringify(payload)});const out=await res.json();if(!out.ok)throw new Error(out.message||'ส่งข้อมูลไม่สำเร็จ');statusBox.textContent='ส่งข้อมูลเรียบร้อยแล้ว ทีมงานจะติดต่อกลับ ขอบคุณที่ไว้วางใจ SOLIS ENERGY';form.reset();}
-catch(err){statusBox.textContent='ส่งข้อมูลไม่สำเร็จ: '+err.message+' กรุณาลองอีกครั้งหรือติดต่อบริษัท';}
-finally{btn.disabled=false;btn.textContent='ส่งข้อมูลให้ SOLIS ENERGY';}});
-</script></body></html>
+/* ใส่ URL เว็บแอป Apps Script ที่ได้จากการ Deploy */
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw1bz9e5M4r8_LxbnGoX6zRT36_KuKz4mt_yn95iT1LxZW5PZk3ZONStFBAbuxjCYg-Xw/exec";
+
+const form = document.getElementById('solisForm');
+const sizeField = document.getElementById('sizeField');
+const sizeInput = document.getElementById('systemSize');
+const button = document.getElementById('sendButton');
+const statusBox = document.getElementById('status');
+
+document.querySelectorAll('input[name="systemChoice"]').forEach(radio => {
+  radio.addEventListener('change', () => {
+    const custom = document.getElementById('specify').checked;
+    sizeField.hidden = !custom;
+    sizeInput.required = custom;
+    if (!custom) sizeInput.value = '';
+  });
+});
+
+function showStatus(message, type) {
+  statusBox.textContent = message;
+  statusBox.className = type;
+}
+function readFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve({
+      name: file.name,
+      mimeType: file.type,
+      data: String(reader.result).split(',')[1]
+    });
+    reader.onerror = () => reject(new Error('อ่านไฟล์ไม่สำเร็จ'));
+    reader.readAsDataURL(file);
+  });
+}
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  statusBox.className = '';
+  if (!form.reportValidity()) return;
+  if (APPS_SCRIPT_URL.includes('ใส่_URL_APPS_SCRIPT')) {
+    showStatus('ยังไม่ได้ใส่ URL ของ Apps Script ในโค้ด กรุณาตั้งค่าก่อนเผยแพร่เว็บไซต์', 'err');
+    return;
+  }
+  const fileFields = {
+    frontPhoto: 'รูปหน้าบ้าน',
+    roofPhoto: 'รูปหลังคา',
+    markedRoofPhoto: 'รูปหลังคาที่ระบุตำแหน่งแผง',
+    electricalPhoto: 'รูปตู้ไฟ',
+    billPhoto: 'รูปบิลค่าไฟ',
+    registrationProof: 'หลักฐานการลงทะเบียน'
+  };
+  for (const [id, label] of Object.entries(fileFields)) {
+    const file = document.getElementById(id).files[0];
+    if (!file) { showStatus('กรุณาแนบ' + label, 'err'); return; }
+    if (file.size > 5 * 1024 * 1024) { showStatus(label + 'มีขนาดเกิน 5 MB กรุณาเลือกไฟล์ใหม่', 'err'); return; }
+  }
+
+  button.disabled = true;
+  button.textContent = 'กำลังส่งข้อมูล...';
+  try {
+    const uploads = {};
+    for (const [id, label] of Object.entries(fileFields)) {
+      uploads[id] = await readFile(document.getElementById(id).files[0]);
+    }
+    const payload = {
+      fullName: document.getElementById('fullName').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      mapLink: document.getElementById('mapLink').value.trim(),
+      systemSize: document.getElementById('specify').checked
+        ? sizeInput.value.trim() : 'ให้บริษัทประเมินขนาดที่เหมาะสม',
+      electricalFloor: document.getElementById('electricalFloor').value.trim(),
+      uploads: uploads
+    };
+
+    // Apps Script รับข้อมูลผ่าน POST; iframe ใช้รับการตอบกลับโดยไม่ติดข้อจำกัด CORS
+    const frameName = 'solis_response_' + Date.now();
+    const frame = document.createElement('iframe');
+    frame.name = frameName;
+    frame.style.display = 'none';
+    document.body.appendChild(frame);
+    const postForm = document.createElement('form');
+    postForm.method = 'POST';
+    postForm.action = APPS_SCRIPT_URL;
+    postForm.target = frameName;
+    postForm.style.display = 'none';
+    const hidden = document.createElement('input');
+    hidden.type = 'hidden';
+    hidden.name = 'payload';
+    hidden.value = JSON.stringify(payload);
+    postForm.appendChild(hidden);
+    document.body.appendChild(postForm);
+
+    let completed = false;
+    const finish = (success, message) => {
+      if (completed) return;
+      completed = true;
+      clearTimeout(timer);
+      showStatus(message, success ? 'ok' : 'err');
+      if (success) form.reset();
+      sizeField.hidden = true;
+      sizeInput.required = false;
+      button.disabled = false;
+      button.textContent = 'ส่งข้อมูลเพื่อขอประเมิน';
+      postForm.remove();
+      setTimeout(() => frame.remove(), 1000);
+    };
+    const timer = setTimeout(() => finish(true,
+      'ส่งคำขอแล้ว หากไม่ได้รับการติดต่อกลับ กรุณาติดต่อ SOLIS ENERGY โทร. 088 5555 848'), 15000);
+    frame.addEventListener('load', () => finish(true,
+      'ส่งข้อมูลเรียบร้อยแล้ว ขอบคุณที่สนใจ SOLIS ENERGY ทีมงานจะตรวจสอบและติดต่อกลับ'));
+    postForm.submit();
+  } catch (error) {
+    showStatus('เกิดข้อผิดพลาด: ' + error.message, 'err');
+    button.disabled = false;
+    button.textContent = 'ส่งข้อมูลเพื่อขอประเมิน';
+  }
+});
+</script>
+</body>
+</html>
