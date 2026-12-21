@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOLIS ENERGY | แบบฟอร์มสำรวจติดตั้งโซลาร์เซลล์</title>
+<style>
+:root{--purple:#45264f;--red:#a83252;--lilac:#e8dceb;--paper:#fbf9fc;--ink:#302638;--muted:#756b7b}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Noto Sans Thai",sans-serif}
+header{background:linear-gradient(120deg,#45264f,#70466f);color:white;padding:28px 20px 42px}
+.wrap{max-width:900px;margin:auto;padding:0 18px}.brand{font-weight:900;letter-spacing:2px;font-size:25px}.brand span{color:#f3cbd7}
+header p{margin:8px 0 0;color:#f4eaf4}.hero{padding:24px 0 4px}.hero h1{font-size:clamp(25px,5vw,38px);line-height:1.25;margin:0 0 8px}.hero p{max-width:680px}
+main{margin:-18px auto 40px}.panel{background:white;border:1px solid #eee5f0;border-radius:22px;padding:clamp(18px,4vw,34px);box-shadow:0 12px 35px #39213b12}
+.note{background:#f5eff7;border-radius:14px;padding:13px 16px;color:var(--purple);margin-bottom:22px}
+h2{font-size:20px;color:var(--purple);margin:26px 0 12px}label{display:block;font-weight:650;margin:13px 0 6px}
+input,select,textarea{width:100%;border:1px solid #d9cfdd;border-radius:12px;padding:12px 13px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:3px solid #e8dceb;border-color:#8a6b91}
+small{color:var(--muted)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.upload{border:1px dashed #b9a8bf;border-radius:14px;padding:12px;background:#fdfbfe}
+.upload input{border:0;padding:7px 0}.check{display:flex;gap:10px;align-items:flex-start;margin:16px 0}.check input{width:auto;margin-top:7px}
+button{border:0;border-radius:14px;background:var(--red);color:white;font:inherit;font-weight:750;padding:14px 24px;cursor:pointer;width:100%;margin-top:18px}
+button:disabled{opacity:.6;cursor:wait}.status{margin-top:14px;font-weight:650}.contact{margin-top:22px;padding:18px;border-radius:16px;background:#f5eff7}.contact a{color:var(--purple);font-weight:650}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:0 18px 30px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.panel{border-radius:18px}}
+</style></head>
+<body>
+<header><div class="wrap"><div class="brand">SOLIS <span>ENERGY</span></div><div class="hero"><h1>เริ่มต้นติดตั้งโซลาร์เซลล์<br>ส่งข้อมูลให้เราประเมินได้เลย</h1><p>กรอกข้อมูลและแนบรูปภาพสถานที่ติดตั้ง ทีมงานจะตรวจสอบข้อมูลและติดต่อกลับ</p></div></div></header>
+<main class="wrap"><form class="panel" id="leadForm">
+<div class="note">กรุณากรอกข้อมูลให้ครบถ้วน รูปภาพจะถูกใช้เพื่อประเมินความเหมาะสมเบื้องต้นเท่านั้น</div>
+<h2>ข้อมูลผู้ติดต่อ</h2>
+<label>ชื่อ–นามสกุล *</label><input name="fullName" required autocomplete="name" placeholder="ชื่อและนามสกุล">
+<label>เบอร์โทรศัพท์ *</label><input name="phone" required inputmode="tel" placeholder="08X-XXX-XXXX">
+<label>พิกัดบ้านที่ติดตั้ง (ลิงก์ Google Maps) *</label><input name="mapUrl" type="url" required placeholder="วางลิงก์ Google Maps">
+<h2>ข้อมูลขนาดระบบ</h2>
+<label>ขนาดที่ต้องการติดตั้ง</label><select name="systemSize"><option value="">เลือกขนาด (ถ้าทราบ)</option><option>3 kW</option><option>5 kW</option><option>10 kW</option><option>15 kW</option><option>20 kW</option><option>มากกว่า 20 kW</option><option>ให้บริษัทประเมินขนาดที่เหมาะสม</option></select>
+<h2>รูปภาพประกอบการประเมิน</h2>
+<div class="grid">
+<div class="upload"><label>1. รูปหน้าบ้าน *</label><input type="file" name="frontPhoto" accept="image/*" required></div>
+<div class="upload"><label>2. รูปหลังคาบ้าน *</label><input type="file" name="roofPhoto" accept="image/*" required></div>
+<div class="upload"><label>3. รูปหลังคาที่วงตำแหน่งติดตั้งแผง</label><input type="file" name="markedRoofPhoto" accept="image/*"></div>
+<div class="upload"><label>4. รูปตู้ไฟในบ้าน *</label><input type="file" name="electricPanelPhoto" accept="image/*" required><label>ตู้ไฟอยู่ชั้นไหน *</label><input name="panelFloor" required placeholder="เช่น ชั้น 1"></div>
+<div class="upload"><label>5. รูปบิลค่าไฟ *</label><input type="file" name="billPhoto" accept="image/*" required></div>
+<div class="upload"><label>6. ภาพแคปหน้าจอที่ลงทะเบียนแล้ว</label><input type="file" name="registrationPhoto" accept="image/*"></div>
+</div>
+<div class="check"><input type="checkbox" required><span>ข้าพเจ้ายินยอมให้ SOLIS ENERGY ใช้ข้อมูลที่ส่งเพื่อประเมินและติดต่อกลับเกี่ยวกับบริการ</span></div>
+<button id="submitBtn" type="submit">ส่งข้อมูลให้ SOLIS ENERGY</button><div class="status" id="status" role="status"></div>
+<div class="contact"><b>ติดต่อ SOLIS ENERGY</b><br>โทร. <a href="tel:0885555848">088 5555 848</a> · LINE <a href="https://line.me/ti/p/kTafLxbLFv" target="_blank">@solisenergy</a><br>Facebook: <a href="https://www.facebook.com/share/1MXAiqYiet/?mibextid=wwXIfr" target="_blank">Solis Energy</a><br>Email: <a href="mailto:sales@solisenergy.co.th">sales@solisenergy.co.th</a></div>
+</form></main><footer>บริษัท โซลิส เอ็นเนอร์จี จำกัด · จังหวัดสุพรรณบุรี</footer>
+<script>
+const ENDPOINT = "ใส่_URL_เว็บแอป_GOOGLE_APPS_SCRIPT_ตรงนี้";
+const form=document.getElementById('leadForm'), btn=document.getElementById('submitBtn'), statusBox=document.getElementById('status');
+async function fileData(file){return new Promise((resolve,reject)=>{if(!file)return resolve(null);const r=new FileReader();r.onload=()=>resolve({name:file.name,mimeType:file.type||'application/octet-stream',data:String(r.result).split(',')[1]});r.onerror=reject;r.readAsDataURL(file);});}
+form.addEventListener('submit',async e=>{e.preventDefault();if(ENDPOINT.startsWith('ใส่_URL')){statusBox.textContent='ฟอร์มพร้อมแล้ว แต่ยังต้องเชื่อม Google Apps Script ก่อนจึงจะบันทึกข้อมูลได้。';return;}
+btn.disabled=true;btn.textContent='กำลังส่งข้อมูล…';statusBox.textContent='';
+try{const fd=new FormData(form), payload={};for(const [k,v] of fd.entries()){if(v instanceof File){if(v.size)payload[k]=await fileData(v);}else payload[k]=v;}
+const res=await fetch(ENDPOINT,{method:'POST',body:JSON.stringify(payload)});const out=await res.json();if(!out.ok)throw new Error(out.message||'ส่งข้อมูลไม่สำเร็จ');statusBox.textContent='ส่งข้อมูลเรียบร้อยแล้ว ทีมงานจะติดต่อกลับ ขอบคุณที่ไว้วางใจ SOLIS ENERGY';form.reset();}
+catch(err){statusBox.textContent='ส่งข้อมูลไม่สำเร็จ: '+err.message+' กรุณาลองอีกครั้งหรือติดต่อบริษัท';}
+finally{btn.disabled=false;btn.textContent='ส่งข้อมูลให้ SOLIS ENERGY';}});
+</script></body></html>
