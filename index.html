@@ -19,7 +19,11 @@ label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}.required{c
 input,select{width:100%;font:inherit;color:var(--ink);background:#fff;border:1px solid #d9cfde;border-radius:11px;padding:12px;outline:none}
 input:focus,select:focus{border-color:var(--purple2);box-shadow:0 0 0 3px #e8dceb}
 input[type=file]{padding:9px;background:#fcfafc;font-size:13px}input[type=file]::file-selector-button{border:0;background:var(--lav);color:var(--purple);border-radius:8px;padding:8px 10px;margin-right:9px}
-.help{font-size:12px;color:var(--muted);margin:5px 0 0}.choice{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:11px;padding:11px;margin:8px 0}.choice input{width:auto;margin:0}.choice label{margin:0;font-weight:500}
+.help{font-size:12px;color:var(--muted);margin:5px 0 0}
+.package-poster{margin:0 0 18px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.package-poster img{display:block;width:100%;height:auto;object-fit:contain}
+.package-poster figcaption{padding:8px 12px;text-align:center;font-size:12px;color:var(--muted);background:#fcfafc}
+.choice{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:11px;padding:11px;margin:8px 0}.choice input{width:auto;margin:0}.choice label{margin:0;font-weight:500}
 button{width:100%;margin-top:20px;border:0;border-radius:12px;background:var(--purple);color:white;font-size:16px;font-weight:800;padding:15px;cursor:pointer}button:disabled{opacity:.6;cursor:wait}
 #status{display:none;margin-top:15px;padding:13px 15px;border-radius:11px;font-size:14px}#status.ok{display:block;background:#edf6ef;color:#245b35}#status.err{display:block;background:#fff0f0;color:#963333}
 footer{text-align:center;padding:0 16px 26px;color:var(--muted);font-size:13px}footer strong{color:var(--purple)}a{color:inherit}
@@ -53,13 +57,16 @@ footer{text-align:center;padding:0 16px 26px;color:var(--muted);font-size:13px}f
       </div>
     </div>
 
+    <div class="section">แพ็กเกจโซลาร์เซลล์สำหรับบ้าน</div>
+    <figure class="package-poster">
+      <img src="assets/solis-home-solar-packages.jpeg" alt="รายละเอียดแพ็กเกจโซลาร์เซลล์บ้าน 3 kW และ 5 kW พร้อมราคาและอุปกรณ์">
+      <figcaption>รายละเอียดแพ็กเกจ ราคา อุปกรณ์ และการรับประกัน</figcaption>
+    </figure>
+
     <div class="section">ขนาดระบบที่ต้องการ</div>
-    <div class="choice"><input type="radio" id="assess" name="systemChoice" value="ให้บริษัทประเมินขนาดที่เหมาะสม" checked><label for="assess">ให้บริษัทประเมินขนาดที่เหมาะสม</label></div>
-    <div class="choice"><input type="radio" id="specify" name="systemChoice" value="ระบุขนาดเอง"><label for="specify">ระบุขนาดระบบที่ต้องการเอง</label></div>
-    <div class="field" id="sizeField" hidden>
-      <label for="systemSize">ขนาดระบบ (kW) <span class="required">*</span></label>
-      <input id="systemSize" placeholder="เช่น 5 kW">
-    </div>
+    <p class="help" style="margin:0 0 10px">กรุณาเลือกขนาดระบบที่ต้องการ 1 รายการ</p>
+    <div class="choice"><input type="radio" id="size3kw" name="systemSize" value="3 kW" required><label for="size3kw">แพ็กเกจ 3 kW</label></div>
+    <div class="choice"><input type="radio" id="size5kw" name="systemSize" value="5 kW" required><label for="size5kw">แพ็กเกจ 5 kW</label></div>
 
     <div class="section">รูปภาพประกอบการประเมิน</div>
     <p class="help" style="margin:0 0 12px">แนบรูปภาพที่ชัดเจน รองรับ JPG, PNG และ WEBP ขนาดไม่เกิน 5 MB ต่อไฟล์</p>
@@ -110,19 +117,8 @@ footer{text-align:center;padding:0 16px 26px;color:var(--muted);font-size:13px}f
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw1bz9e5M4r8_LxbnGoX6zRT36_KuKz4mt_yn95iT1LxZW5PZk3ZONStFBAbuxjCYg-Xw/exec";
 
 const form = document.getElementById('solisForm');
-const sizeField = document.getElementById('sizeField');
-const sizeInput = document.getElementById('systemSize');
 const button = document.getElementById('sendButton');
 const statusBox = document.getElementById('status');
-
-document.querySelectorAll('input[name="systemChoice"]').forEach(radio => {
-  radio.addEventListener('change', () => {
-    const custom = document.getElementById('specify').checked;
-    sizeField.hidden = !custom;
-    sizeInput.required = custom;
-    if (!custom) sizeInput.value = '';
-  });
-});
 
 function showStatus(message, type) {
   statusBox.textContent = message;
@@ -174,23 +170,24 @@ form.addEventListener('submit', async event => {
       fullName: document.getElementById('fullName').value.trim(),
       phone: document.getElementById('phone').value.trim(),
       mapLink: document.getElementById('mapLink').value.trim(),
-      systemSize: document.getElementById('specify').checked
-        ? sizeInput.value.trim() : 'ให้บริษัทประเมินขนาดที่เหมาะสม',
+      systemSize: form.querySelector('input[name="systemSize"]:checked').value,
       electricalFloor: document.getElementById('electricalFloor').value.trim(),
       uploads: uploads
     };
 
-    // Apps Script รับข้อมูลผ่าน POST; iframe ใช้รับการตอบกลับโดยไม่ติดข้อจำกัด CORS
+    // Submit through a hidden iframe and wait for an explicit Apps Script postMessage.
     const frameName = 'solis_response_' + Date.now();
     const frame = document.createElement('iframe');
     frame.name = frameName;
     frame.style.display = 'none';
     document.body.appendChild(frame);
+
     const postForm = document.createElement('form');
     postForm.method = 'POST';
     postForm.action = APPS_SCRIPT_URL;
     postForm.target = frameName;
     postForm.style.display = 'none';
+
     const hidden = document.createElement('input');
     hidden.type = 'hidden';
     hidden.name = 'payload';
@@ -199,23 +196,31 @@ form.addEventListener('submit', async event => {
     document.body.appendChild(postForm);
 
     let completed = false;
+    let timer;
+    const cleanup = () => {
+      window.removeEventListener('message', onServerMessage);
+      if (postForm.isConnected) postForm.remove();
+      setTimeout(() => { if (frame.isConnected) frame.remove(); }, 500);
+    };
     const finish = (success, message) => {
       if (completed) return;
       completed = true;
       clearTimeout(timer);
+      cleanup();
       showStatus(message, success ? 'ok' : 'err');
       if (success) form.reset();
-      sizeField.hidden = true;
-      sizeInput.required = false;
       button.disabled = false;
       button.textContent = 'ส่งข้อมูลเพื่อขอประเมิน';
-      postForm.remove();
-      setTimeout(() => frame.remove(), 1000);
     };
-    const timer = setTimeout(() => finish(true,
-      'ส่งคำขอแล้ว หากไม่ได้รับการติดต่อกลับ กรุณาติดต่อ SOLIS ENERGY โทร. 088 5555 848'), 15000);
-    frame.addEventListener('load', () => finish(true,
-      'ส่งข้อมูลเรียบร้อยแล้ว ขอบคุณที่สนใจ SOLIS ENERGY ทีมงานจะตรวจสอบและติดต่อกลับ'));
+    const onServerMessage = event => {
+      if (event.source !== frame.contentWindow) return;
+      const result = event.data;
+      if (!result || result.type !== 'SOLIS_RESULT') return;
+      finish(Boolean(result.success), result.message || 'ระบบตอบกลับโดยไม่มีรายละเอียด');
+    };
+    window.addEventListener('message', onServerMessage);
+    timer = setTimeout(() => finish(false,
+      'ยังไม่ได้รับผลยืนยันจากระบบ กรุณาตรวจสอบ Google Sheets และ Google Drive ก่อนส่งซ้ำ หรือติดต่อบริษัท โทร. 088 5555 848'), 60000);
     postForm.submit();
   } catch (error) {
     showStatus('เกิดข้อผิดพลาด: ' + error.message, 'err');
