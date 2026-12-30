@@ -39,27 +39,27 @@ footer{text-align:center;padding:0 16px 26px;color:var(--muted);font-size:13px}f
   <h1>แบบฟอร์มขอประเมินติดตั้งโซลาร์เซลล์</h1>
   <p class="lead">กรอกข้อมูลและแนบรูปภาพเพื่อให้ทีมงานประเมินพื้นที่ติดตั้งและติดต่อกลับ</p>
 
-  <form id="solisForm">
+  <form id="solisForm" novalidate>
     <div class="section">ข้อมูลผู้ติดต่อ</div>
     <div class="grid">
       <div class="field">
         <label for="fullName">ชื่อ-นามสกุล <span class="required">*</span></label>
-        <input id="fullName" name="fullName" required autocomplete="name" placeholder="กรอกชื่อ-นามสกุล">
+        <input id="fullName" name="fullName" required maxlength="120" autocomplete="name" placeholder="กรอกชื่อ-นามสกุล">
       </div>
       <div class="field">
         <label for="phone">เบอร์โทรศัพท์ <span class="required">*</span></label>
-        <input id="phone" name="phone" type="tel" inputmode="tel" required placeholder="เช่น 08XXXXXXXX">
+        <input id="phone" name="phone" type="tel" inputmode="tel" required autocomplete="tel" placeholder="เช่น 08XXXXXXXX">
       </div>
       <div class="field wide">
         <label for="mapLink">ลิงก์ Google Maps ของสถานที่ติดตั้ง <span class="required">*</span></label>
-        <input id="mapLink" name="mapLink" type="url" required placeholder="วางลิงก์ Google Maps">
+        <input id="mapLink" name="mapLink" type="text" inputmode="url" required placeholder="เช่น https://maps.app.goo.gl/...">
         <p class="help">เปิด Google Maps เลือกตำแหน่งบ้าน แล้วคัดลอกลิงก์มาใส่</p>
       </div>
     </div>
 
     <div class="section">แพ็กเกจโซลาร์เซลล์สำหรับบ้าน</div>
     <figure class="package-poster">
-      <img src="https://raw.githubusercontent.com/imm290752/solis_form/main/solis-home-solar-packages.jpeg" alt="รายละเอียดแพ็กเกจโซลาร์เซลล์บ้าน 3 kW และ 5 kW พร้อมราคาและอุปกรณ์">
+      <img src="solis-home-solar-packages.jpeg" width="1146" height="1429" alt="รายละเอียดแพ็กเกจโซลาร์เซลล์บ้าน 3 kW และ 5 kW พร้อมราคาและอุปกรณ์">
       <figcaption>รายละเอียดแพ็กเกจ ราคา อุปกรณ์ และการรับประกัน</figcaption>
     </figure>
 
@@ -69,7 +69,7 @@ footer{text-align:center;padding:0 16px 26px;color:var(--muted);font-size:13px}f
     <div class="choice"><input type="radio" id="size5kw" name="systemSize" value="5 kW" required><label for="size5kw">แพ็กเกจ 5 kW</label></div>
 
     <div class="section">รูปภาพประกอบการประเมิน</div>
-    <p class="help" style="margin:0 0 12px">แนบรูปภาพที่ชัดเจน รองรับ JPG, PNG และ WEBP ขนาดไม่เกิน 5 MB ต่อไฟล์</p>
+    <p class="help" style="margin:0 0 12px">แนบรูปภาพที่ชัดเจน รองรับ JPG, PNG และ WEBP ระบบจะย่อขนาดรูปให้อัตโนมัติก่อนส่ง</p>
     <div class="grid">
       <div class="field">
         <label for="frontPhoto">1. รูปหน้าบ้าน <span class="required">*</span></label>
@@ -93,7 +93,7 @@ footer{text-align:center;padding:0 16px 26px;color:var(--muted);font-size:13px}f
       </div>
       <div class="field wide">
         <label for="electricalFloor">ชั้นที่ติดตั้งตู้ไฟ <span class="required">*</span></label>
-        <input id="electricalFloor" required placeholder="เช่น ชั้น 1">
+        <input id="electricalFloor" required maxlength="60" placeholder="เช่น ชั้น 1">
       </div>
       <div class="field wide">
         <label for="registrationProof">6. ภาพหน้าจอยืนยันการลงทะเบียน <span class="required">*</span></label>
@@ -116,116 +116,167 @@ footer{text-align:center;padding:0 16px 26px;color:var(--muted);font-size:13px}f
 /* ใส่ URL เว็บแอป Apps Script ที่ได้จากการ Deploy */
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw1bz9e5M4r8_LxbnGoX6zRT36_KuKz4mt_yn95iT1LxZW5PZk3ZONStFBAbuxjCYg-Xw/exec";
 
+const COMPANY_PHONE = '088 5555 848';
+const SEND_TIMEOUT_MS = 180000;
+const MAX_SOURCE_BYTES = 25 * 1024 * 1024;
+const MAX_IMAGE_SIDE = 2000;   // พิกเซล: อ่านตัวเลขบนบิลค่าไฟได้ชัด แต่ไฟล์เล็กลงมาก
+const JPEG_QUALITY = 0.85;
+
+const PHOTO_FIELDS = {
+  frontPhoto: 'รูปหน้าบ้าน',
+  roofPhoto: 'รูปหลังคา',
+  markedRoofPhoto: 'รูปหลังคาที่ระบุตำแหน่งแผง',
+  electricalPhoto: 'รูปตู้ไฟ',
+  billPhoto: 'รูปบิลค่าไฟ',
+  registrationProof: 'หลักฐานการลงทะเบียน'
+};
+
 const form = document.getElementById('solisForm');
 const button = document.getElementById('sendButton');
 const statusBox = document.getElementById('status');
+const phoneInput = document.getElementById('phone');
+const mapInput = document.getElementById('mapLink');
 
 function showStatus(message, type) {
   statusBox.textContent = message;
   statusBox.className = type;
 }
-function readFile(file) {
+function setSending(sending, label) {
+  button.disabled = sending;
+  button.textContent = sending ? label : 'ส่งข้อมูลเพื่อขอประเมิน';
+  window.onbeforeunload = sending ? event => { event.preventDefault(); return ''; } : null;
+}
+
+/* ---------- ตรวจข้อมูล (กฎเดียวกับ Code.gs) ---------- */
+
+function normalizePhone(value) {
+  const digits = value.replace(/\D/g, '').replace(/^66(?=\d{8,9}$)/, '0');
+  return /^(?:0[689]\d{8}|0[2-7]\d{7})$/.test(digits) ? digits : '';
+}
+function extractMapLink(value) {
+  // ปุ่มแชร์ในแอปมักคัดลอกชื่อสถานที่ติดมาด้วย จึงดึงเฉพาะส่วนที่เป็นลิงก์
+  const match = value.match(/(?:maps\.app\.goo\.gl\/|goo\.gl\/maps\/|(?:www\.)?google\.(?:com|co\.th)\/maps[\/?@]|maps\.google\.(?:com|co\.th)\/)[^\s"<>]+/i);
+  return match ? 'https://' + match[0] : '';
+}
+function checkFields() {
+  phoneInput.setCustomValidity(!phoneInput.value.trim() || normalizePhone(phoneInput.value)
+    ? '' : 'เบอร์โทรศัพท์ไม่ถูกต้อง กรุณากรอกเบอร์ไทย เช่น 0812345678');
+  mapInput.setCustomValidity(!mapInput.value.trim() || extractMapLink(mapInput.value)
+    ? '' : 'กรุณาวางลิงก์จาก Google Maps เช่น https://maps.app.goo.gl/...');
+  if (form.reportValidity()) return true;
+  const firstInvalid = form.querySelector('input:invalid');
+  const custom = firstInvalid && firstInvalid.validity.customError;
+  showStatus(custom ? firstInvalid.validationMessage : 'กรุณากรอกข้อมูลและแนบรูปที่มีเครื่องหมาย * ให้ครบ', 'err');
+  return false;
+}
+[phoneInput, mapInput].forEach(input =>
+  input.addEventListener('input', () => input.setCustomValidity('')));
+
+/* ---------- ย่อรูป ---------- */
+
+function loadImage(file, label) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('เปิด' + label + 'ไม่ได้ กรุณาเลือกไฟล์ JPG, PNG หรือ WEBP ใหม่'));
+    };
+    image.src = url;
+  });
+}
+function blobToBase64(blob) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve({
-      name: file.name,
-      mimeType: file.type,
-      data: String(reader.result).split(',')[1]
-    });
-    reader.onerror = () => reject(new Error('อ่านไฟล์ไม่สำเร็จ'));
-    reader.readAsDataURL(file);
+    reader.onload = () => resolve(String(reader.result).split(',')[1]);
+    reader.onerror = () => reject(new Error('อ่านไฟล์ไม่สำเร็จ กรุณาเลือกรูปใหม่'));
+    reader.readAsDataURL(blob);
   });
+}
+
+// เก็บรูปที่ย่อแล้วไว้ การกดส่งซ้ำจึงได้ข้อมูลเดิมทุกไบต์ ซึ่ง Code.gs ใช้ตรวจรายการซ้ำ
+const preparedPhotos = new WeakMap();
+
+async function preparePhoto(file, label) {
+  if (preparedPhotos.has(file)) return preparedPhotos.get(file);
+  if (file.size > MAX_SOURCE_BYTES) throw new Error(label + 'มีขนาดเกิน 25 MB กรุณาเลือกไฟล์ใหม่');
+
+  const image = await loadImage(file, label);
+  const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(image.naturalWidth, image.naturalHeight));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#fff';   // JPEG ไม่มีพื้นหลังโปร่งใส
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', JPEG_QUALITY));
+  canvas.width = canvas.height = 0;   // คืนหน่วยความจำบนมือถือ
+  if (!blob) throw new Error('ย่อ' + label + 'ไม่สำเร็จ กรุณาเลือกรูปใหม่');
+
+  const prepared = { data: await blobToBase64(blob) };
+  preparedPhotos.set(file, prepared);
+  return prepared;
+}
+
+/* ---------- ส่งข้อมูล ---------- */
+
+async function sendToServer(payload) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), SEND_TIMEOUT_MS);
+  try {
+    // ห้ามใส่ header Content-Type: application/json เพราะเบราว์เซอร์จะส่งคำขอ OPTIONS ก่อน ซึ่ง Apps Script ไม่รองรับ
+    const response = await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      credentials: 'omit',
+      signal: controller.signal
+    });
+    return await response.json();
+  } catch (error) {
+    console.error(error);
+    throw new Error('ยังไม่ได้รับการยืนยันจากระบบ กรุณาตรวจสอบอินเทอร์เน็ตแล้วกดส่งอีกครั้งโดยไม่ต้องกรอกใหม่ ' +
+      'หากข้อมูลเข้าระบบแล้ว ระบบจะไม่บันทึกซ้ำ หรือโทร ' + COMPANY_PHONE);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 form.addEventListener('submit', async event => {
   event.preventDefault();
+  if (button.disabled) return;
   statusBox.className = '';
-  if (!form.reportValidity()) return;
+  if (!checkFields()) return;
   if (APPS_SCRIPT_URL.includes('ใส่_URL_APPS_SCRIPT')) {
     showStatus('ยังไม่ได้ใส่ URL ของ Apps Script ในโค้ด กรุณาตั้งค่าก่อนเผยแพร่เว็บไซต์', 'err');
     return;
   }
-  const fileFields = {
-    frontPhoto: 'รูปหน้าบ้าน',
-    roofPhoto: 'รูปหลังคา',
-    markedRoofPhoto: 'รูปหลังคาที่ระบุตำแหน่งแผง',
-    electricalPhoto: 'รูปตู้ไฟ',
-    billPhoto: 'รูปบิลค่าไฟ',
-    registrationProof: 'หลักฐานการลงทะเบียน'
-  };
-  for (const [id, label] of Object.entries(fileFields)) {
-    const file = document.getElementById(id).files[0];
-    if (!file) { showStatus('กรุณาแนบ' + label, 'err'); return; }
-    if (file.size > 5 * 1024 * 1024) { showStatus(label + 'มีขนาดเกิน 5 MB กรุณาเลือกไฟล์ใหม่', 'err'); return; }
-  }
 
-  button.disabled = true;
-  button.textContent = 'กำลังส่งข้อมูล...';
   try {
     const uploads = {};
-    for (const [id, label] of Object.entries(fileFields)) {
-      uploads[id] = await readFile(document.getElementById(id).files[0]);
+    const fields = Object.entries(PHOTO_FIELDS);
+    for (const [index, [id, label]] of fields.entries()) {
+      setSending(true, 'กำลังเตรียมรูป ' + (index + 1) + '/' + fields.length + '...');
+      uploads[id] = await preparePhoto(document.getElementById(id).files[0], label);
     }
-    const payload = {
+
+    setSending(true, 'กำลังส่งข้อมูล กรุณาอย่าปิดหน้านี้...');
+    const result = await sendToServer({
       fullName: document.getElementById('fullName').value.trim(),
-      phone: document.getElementById('phone').value.trim(),
-      mapLink: document.getElementById('mapLink').value.trim(),
+      phone: normalizePhone(phoneInput.value),
+      mapLink: extractMapLink(mapInput.value),
       systemSize: form.querySelector('input[name="systemSize"]:checked').value,
       electricalFloor: document.getElementById('electricalFloor').value.trim(),
       uploads: uploads
-    };
-
-    // Submit through a hidden iframe and wait for an explicit Apps Script postMessage.
-    const frameName = 'solis_response_' + Date.now();
-    const frame = document.createElement('iframe');
-    frame.name = frameName;
-    frame.style.display = 'none';
-    document.body.appendChild(frame);
-
-    const postForm = document.createElement('form');
-    postForm.method = 'POST';
-    postForm.action = APPS_SCRIPT_URL;
-    postForm.target = frameName;
-    postForm.style.display = 'none';
-
-    const hidden = document.createElement('input');
-    hidden.type = 'hidden';
-    hidden.name = 'payload';
-    hidden.value = JSON.stringify(payload);
-    postForm.appendChild(hidden);
-    document.body.appendChild(postForm);
-
-    let completed = false;
-    let timer;
-    const cleanup = () => {
-      window.removeEventListener('message', onServerMessage);
-      if (postForm.isConnected) postForm.remove();
-      setTimeout(() => { if (frame.isConnected) frame.remove(); }, 500);
-    };
-    const finish = (success, message) => {
-      if (completed) return;
-      completed = true;
-      clearTimeout(timer);
-      cleanup();
-      showStatus(message, success ? 'ok' : 'err');
-      if (success) form.reset();
-      button.disabled = false;
-      button.textContent = 'ส่งข้อมูลเพื่อขอประเมิน';
-    };
-    const onServerMessage = event => {
-      if (event.source !== frame.contentWindow) return;
-      const result = event.data;
-      if (!result || result.type !== 'SOLIS_RESULT') return;
-      finish(Boolean(result.success), result.message || 'ระบบตอบกลับโดยไม่มีรายละเอียด');
-    };
-    window.addEventListener('message', onServerMessage);
-    timer = setTimeout(() => finish(false,
-      'ยังไม่ได้รับผลยืนยันจากระบบ กรุณาตรวจสอบ Google Sheets และ Google Drive ก่อนส่งซ้ำ หรือติดต่อบริษัท โทร. 088 5555 848'), 60000);
-    postForm.submit();
+    });
+    showStatus(result.message, result.success ? 'ok' : 'err');
+    if (result.success) form.reset();
   } catch (error) {
-    showStatus('เกิดข้อผิดพลาด: ' + error.message, 'err');
-    button.disabled = false;
-    button.textContent = 'ส่งข้อมูลเพื่อขอประเมิน';
+    showStatus(error.message, 'err');
+  } finally {
+    setSending(false);
   }
 });
 </script>
